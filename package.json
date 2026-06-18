@@ -1,0 +1,16 @@
+{
+  "name": "together-dolist",
+  "private": true,
+  "scripts": {
+    "dev": "pnpm run --parallel dev",
+    "build": "pnpm run --filter @together/types build && pnpm run --filter @together/server build && pnpm run --filter @together/client build",
+    "test": "pnpm run --parallel test",
+    "db:up": "docker compose up -d db",
+    "db:down": "docker compose down",
+    "db:reset": "docker compose down -v && docker compose up -d db"
+  },
+  "devDependencies": {
+    "typescript": "^5.8.3"
+  },
+  "packageManager": "pnpm@10.12.1"
+}
