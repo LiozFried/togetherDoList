@@ -13,10 +13,22 @@ async function parseJson<T>(response: Response): Promise<T> {
   return response.json() as Promise<T>
 }
 
+export class ApiRequestError extends Error {
+  readonly code: string
+  readonly status: number
+
+  constructor(message: string, code: string, status: number) {
+    super(message)
+    this.name = 'ApiRequestError'
+    this.code = code
+    this.status = status
+  }
+}
+
 async function handleResponse<T>(response: Response): Promise<T> {
   if (!response.ok) {
     const body = await parseJson<ApiErrorBody>(response)
-    throw new Error(body.error.message)
+    throw new ApiRequestError(body.error.message, body.error.code, response.status)
   }
 
   if (response.status === 204) {

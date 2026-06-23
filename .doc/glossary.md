@@ -19,6 +19,9 @@
 - `list`
 	- Canonical meaning: the collection of todos in a room (product term).
 	- Use: UI copy only; persistence uses the `todo` table.
+- `room history`
+	- Canonical meaning: client-local list of rooms a user has joined, stored in browser `localStorage`.
+	- Use: quick re-entry from the home page; not server-synced until full auth exists.
 - `site`
 	- Canonical meaning: singular site entity/resource.
 	- Use: prefer singular in routes and service names.

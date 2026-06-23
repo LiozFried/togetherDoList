@@ -18,9 +18,10 @@
 - Server: `3001`.
 
 ## Auth (MVP)
-- Nickname stored in browser `localStorage`.
+- Nickname and **room history** (`joinedRooms`) stored in browser `localStorage` under one session blob.
 - No passwords or server-side user accounts.
 - Trust-based; suitable for private small groups only.
+- Room history is per browser; server sync deferred until WorkOS auth.
 
 ## Data Model (MVP)
 - `org` — reserved for future tenancy (not exposed in UI).
