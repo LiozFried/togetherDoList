@@ -9,8 +9,9 @@ import {
   joinRoom,
   listTodos,
   updateTodo,
+  ApiRequestError,
 } from '../lib/api'
-import { getNickname } from '../lib/session'
+import { getNickname, pruneMissingRoom, rememberRoom } from '../lib/session'
 import { getSocket, joinRoomChannel } from '../lib/socket'
 
 export function RoomPage() {
@@ -28,8 +29,12 @@ export function RoomPage() {
       const result = await joinRoom(code)
       setRoom(result.room)
       setTodos(result.todos)
+      rememberRoom(result.room)
       joinRoomChannel(result.room.id)
     } catch (error) {
+      if (error instanceof ApiRequestError && error.code === 'ROOM_NOT_FOUND') {
+        pruneMissingRoom(code)
+      }
       toast.error(error instanceof Error ? error.message : 'Could not load room')
     } finally {
       setLoading(false)

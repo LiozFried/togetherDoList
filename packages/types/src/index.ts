@@ -15,9 +15,17 @@ export type Todo = {
   createdByNickname: string
 }
 
+export type JoinedRoom = {
+  roomId: string
+  code: string
+  name: string | null
+  joinedAt: string
+  lastVisitedAt: string
+}
+
 export type UserSession = {
   nickname: string
-  roomCode?: string
+  joinedRooms: JoinedRoom[]
 }
 
 export type ApiErrorBody = {
