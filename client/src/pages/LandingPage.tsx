@@ -2,19 +2,27 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Users } from 'lucide-react'
 import { toast } from 'sonner'
+import { JoinedRoomList } from '../components/JoinedRoomList'
 import { createRoom, joinRoom } from '../lib/api'
-import { getNickname } from '../lib/session'
+import { forgetRoom, getJoinedRooms, getNickname, rememberRoom } from '../lib/session'
 
 export function LandingPage() {
   const navigate = useNavigate()
   const nickname = getNickname() ?? ''
+  const [joinedRooms, setJoinedRooms] = useState(() => getJoinedRooms())
   const [roomCode, setRoomCode] = useState('')
   const [loading, setLoading] = useState<'create' | 'join' | null>(null)
+
+  function refreshJoinedRooms() {
+    setJoinedRooms(getJoinedRooms())
+  }
 
   async function handleCreateRoom() {
     setLoading('create')
     try {
       const room = await createRoom()
+      rememberRoom(room)
+      refreshJoinedRooms()
       toast.success(`Room ${room.code} created`)
       navigate(`/room/${room.code}`)
     } catch (error) {
@@ -30,6 +38,8 @@ export function LandingPage() {
 
     try {
       const result = await joinRoom(roomCode)
+      rememberRoom(result.room)
+      refreshJoinedRooms()
       toast.success(`Joined room ${result.room.code}`)
       navigate(`/room/${result.room.code}`)
     } catch (error) {
@@ -37,6 +47,16 @@ export function LandingPage() {
     } finally {
       setLoading(null)
     }
+  }
+
+  function handleOpenRoom(code: string) {
+    navigate(`/room/${code}`)
+  }
+
+  function handleRemoveRoom(roomId: string) {
+    forgetRoom(roomId)
+    refreshJoinedRooms()
+    toast.success('Room removed from your list')
   }
 
   return (
@@ -49,6 +69,14 @@ export function LandingPage() {
             Share one list with your partner or team. Signed in as <strong>{nickname}</strong>.
           </p>
         </div>
+
+        {joinedRooms.length > 0 ? (
+          <JoinedRoomList
+            rooms={joinedRooms}
+            onOpen={handleOpenRoom}
+            onRemove={handleRemoveRoom}
+          />
+        ) : null}
 
         <div className="actions-grid">
           <button
